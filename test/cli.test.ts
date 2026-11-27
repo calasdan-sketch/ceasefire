@@ -208,3 +208,16 @@ test('unknown command exits 1', () => {
   const r = run(['frobnicate']);
   assert.equal(r.code, 1);
 });
+
+test('check says so when the only overlapping intent is held under your own agent name', () => {
+  const storeDir = tempDir('ceasefire-cli-store-');
+  const env = { CEASEFIRE_DIR: storeDir, CEASEFIRE_AGENT: 'same-name' };
+  run(['start', 'work', '--paths', 'src/a.ts'], { env });
+  const r = run(['check', 'src/a.ts'], { env });
+  assert.equal(r.code, 0);
+  assert.match(r.stdout, /same-name/);
+  assert.match(r.stdout, /CEASEFIRE_AGENT/);
+  // a different file stays a plain clear, without the note
+  const r2 = run(['check', 'src/b.ts'], { env });
+  assert.doesNotMatch(r2.stdout, /CEASEFIRE_AGENT/);
+});

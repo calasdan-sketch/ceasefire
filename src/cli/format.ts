@@ -89,6 +89,11 @@ export function formatClearMessage(files: string[]): string {
   return `ceasefire: clear — no active intent overlaps ${files.length === 1 ? 'this file' : 'these files'}: ${files.map(sanitizeDisplay).join(', ')}`;
 }
 
+export function formatSameNameNote(agent: string): string {
+  return `
+  note: the intent that overlaps is held under your own agent name "${sanitizeDisplay(agent)}", so it does not warn you. Agents that share a name never warn each other: give each agent its own CEASEFIRE_AGENT.`;
+}
+
 export function formatOverrideMessage(files: string[]): string {
   return (
     `ceasefire: proceeding with CEASEFIRE_ALLOW_CONFLICT=1 — you accepted the merge-conflict risk on: ${files.map(sanitizeDisplay).join(', ')}. ` +

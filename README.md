@@ -46,6 +46,8 @@ ceasefire check <files...>                                    # before editing s
 ceasefire done                                                # when you finish
 ```
 
+**Give every agent its own name** with `CEASEFIRE_AGENT=<name>` (for example `CEASEFIRE_AGENT=agent-a ceasefire start ...`). The default name is your OS username, which every agent on your machine shares, and an agent never gets a warning about its own name's intents: two agents run under the same name will each see "clear". `check` prints a note when this is what happened.
+
 One line for your `AGENTS.md`: `ceasefire check <files...>   # before editing shared files`.
 
 SQLite comes from `node:sqlite` (built in since Node 22) and tests use `node:test`. The one runtime dependency is the MCP SDK, loaded only for `ceasefire --mcp`. Git 2.38 or newer gives full rename and binary conflict detection; older gits fall back to a legacy parser without rename detection.
@@ -144,7 +146,7 @@ Ceasefire coordinates **trusted-but-uncoordinated** agents. Know the boundaries:
 ## Dev
 
 ```sh
-npm test    # tsc + node:test (cross-platform runner scripts/run-tests.mjs), 146 tests
+npm test    # tsc + node:test (cross-platform runner scripts/run-tests.mjs), 147 tests
             # on Windows, 11 POSIX-shell-fixture tests are skipped, not failed
 npx tsc     # build -> dist/
 ```

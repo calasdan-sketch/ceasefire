@@ -13,6 +13,7 @@ import { broadcastIntent, fetchRemoteIntents } from './sync.js';
 import {
   formatBlockedMessage,
   formatClearMessage,
+  formatSameNameNote,
   formatOverrideMessage,
   formatDuration,
   sanitizeDisplay,
@@ -107,8 +108,13 @@ export function cmdCheck(ctx: Ctx, files: string[], now: number = Date.now()): C
   const store = openStore(ctx.cwd);
   try {
     const contentions: Contention[] = [];
+    let ownOverlap = false;
     for (const intent of allActiveIntents(ctx.cwd, store, now)) {
-      if (intent.agent === agent) continue; // your own intents never block you
+      if (intent.agent === agent) {
+        // your own intents never block you
+        if (normalized.some((f) => intent.paths.some((p) => pathsOverlap(f, p)))) ownOverlap = true;
+        continue;
+      }
       const overlapping = normalized.filter((f) => intent.paths.some((p) => pathsOverlap(f, p)));
       if (overlapping.length > 0) {
         contentions.push({
@@ -123,7 +129,7 @@ export function cmdCheck(ctx: Ctx, files: string[], now: number = Date.now()): C
     }
 
     if (contentions.length === 0) {
-      const message = formatClearMessage(normalized);
+      const message = formatClearMessage(normalized) + (ownOverlap ? formatSameNameNote(agent) : '');
       return {
         exitCode: EXIT_CLEAR,
         stdout: ctx.json
