@@ -16,6 +16,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { cmdCheck, cmdConflicts, cmdDone, cmdInit, cmdStart, cmdSuggest, type Ctx } from './cli/commands.js';
+import { cmdHook, cmdList } from './cli/dx.js';
 import { EXIT_ERROR } from './types.js';
 
 function version(): string {
@@ -96,6 +97,8 @@ Usage:
   ceasefire done [--id <id>]              complete your active intent
   ceasefire conflicts [--json]            collision matrix across branches + intents
   ceasefire suggest [files...] [--json]   unclaimed files to work on instead
+  ceasefire list [--json]                 show who holds which files right now
+  ceasefire hook                          Claude Code PreToolUse hook (reads the tool payload on stdin)
   ceasefire --mcp                         start MCP stdio server (ceasefire_check, ceasefire_conflicts)
 
 Exit codes: 0 clear · 1 error · 2 advisory · 3 hard block (CEASEFIRE_STRICT=1)
@@ -157,6 +160,13 @@ async function main(): Promise<void> {
     case 'conflicts': {
       if (parsed.positionals.length > 0) fail('usage: ceasefire conflicts [--json]');
       return emit(cmdConflicts(ctx));
+    }
+    case 'list': {
+      if (parsed.positionals.length > 0) fail('usage: ceasefire list [--json]');
+      return emit(cmdList(ctx));
+    }
+    case 'hook': {
+      return emit(cmdHook(ctx, readFileSync(0, 'utf8')));
     }
     case 'suggest': {
       return emit(cmdSuggest(ctx, parsed.positionals));

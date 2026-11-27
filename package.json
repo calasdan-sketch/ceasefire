@@ -1,4 +1,5 @@
 {
+  "author": "Calas Automations <calasdan-sketch@users.noreply.github.com>",
   "bin": {
     "ceasefire": "./dist/cli.js"
   },
@@ -18,11 +19,19 @@
   "scripts": {
     "build": "tsc",
     "prepublishOnly": "npm run build",
-    "test": "mkdir -p .test-tmp && CEASEFIRE_TEST_TMP=$PWD/.test-tmp tsc && tsc -p tsconfig.test.json && CEASEFIRE_TEST_TMP=$PWD/.test-tmp node --test dist-test/test/intent.test.js dist-test/test/forecast.test.js dist-test/test/cli.test.js dist-test/test/sync.test.js dist-test/test/hardening.test.js dist-test/test/github/action.test.js dist-test/test/github/comment.test.js dist-test/test/github/forecast.test.js dist-test/test/github/prs.test.js dist-test/test/github/upsert.test.js dist-test/test/mcp/tools.test.js dist-test/test/mcp/server.test.js dist-test/test/claimlock/adapter.test.js"
+    "test": "tsc && tsc -p tsconfig.test.json && node scripts/run-tests.mjs"
   },
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calasdan-sketch/ceasefire.git"
+  },
+  "homepage": "https://github.com/calasdan-sketch/ceasefire#readme",
+  "bugs": {
+    "url": "https://github.com/calasdan-sketch/ceasefire/issues"
   }
 }

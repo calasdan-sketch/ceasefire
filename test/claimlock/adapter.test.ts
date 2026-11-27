@@ -101,7 +101,7 @@ test('default path points at shortleash fleet db', () => {
   assert.ok(defaultClaimDbPath().endsWith(join('.shortleash', 'fleet.db')));
 });
 
-test('claimsForPaths: exact path match', () => {
+test('claimsForPaths: exact path match', { skip: process.platform === 'win32' ? 'POSIX-only fixture' : false }, () => {
   const claims: ClaimlockClaim[] = [
     { claimId: 'a', path: '/repo/src/auth', owner: 'h', note: '', expiresAt: 1, createdAt: 1 },
   ];
@@ -110,7 +110,7 @@ test('claimsForPaths: exact path match', () => {
   assert.equal(hits[0]?.claim.claimId, 'a');
 });
 
-test('claimsForPaths: nested paths overlap in both directions (claimlock semantics)', () => {
+test('claimsForPaths: nested paths overlap in both directions (claimlock semantics)', { skip: process.platform === 'win32' ? 'POSIX-only fixture' : false }, () => {
   const claims: ClaimlockClaim[] = [
     { claimId: 'dir', path: '/repo/src/auth', owner: 'h', note: '', expiresAt: 1, createdAt: 1 },
   ];
@@ -128,7 +128,7 @@ test('claimsForPaths: sibling prefix does not overlap (/repo/src/authx vs /repo/
   assert.deepEqual(claimsForPaths(claims, ['/repo/src/other.ts']), []);
 });
 
-test('claimsForPaths: first matching claim wins per path', () => {
+test('claimsForPaths: first matching claim wins per path', { skip: process.platform === 'win32' ? 'POSIX-only fixture' : false }, () => {
   const mk = (claimId: string, path: string): ClaimlockClaim => ({
     claimId, path, owner: 'h', note: '', expiresAt: 1, createdAt: 1,
   });
@@ -148,7 +148,7 @@ test('toClaimSignals maps claims to advisory signals with ttl', () => {
   assert.equal(signal?.expiresInSec, 600);
 });
 
-test('toClaimSignals relativizes absolute claim paths against baseDir (no homedir leak)', () => {
+test('toClaimSignals relativizes absolute claim paths against baseDir (no homedir leak)', { skip: process.platform === 'win32' ? 'POSIX-only fixture' : false }, () => {
   const claim: ClaimlockClaim = {
     claimId: 'c1',
     path: '/home/dan/repo/src/a.ts',

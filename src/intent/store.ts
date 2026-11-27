@@ -83,10 +83,16 @@ export class IntentStore {
     // - journal_mode=WAL: readers never block writers (and vice versa).
     // - synchronous=NORMAL: the safe pairing for WAL; durability is not
     //   critical here — intents are advisory and re-broadcast on publish.
-    this.db.exec('PRAGMA busy_timeout = 5000');
-    this.db.exec('PRAGMA journal_mode = WAL');
-    this.db.exec('PRAGMA synchronous = NORMAL');
-    this.db.exec(SCHEMA);
+    try {
+      this.db.exec('PRAGMA busy_timeout = 5000');
+      this.db.exec('PRAGMA journal_mode = WAL');
+      this.db.exec('PRAGMA synchronous = NORMAL');
+      this.db.exec(SCHEMA);
+    } catch (e) {
+      // Release the file handle so a corrupt DB can be quarantined (Windows cannot rename an open file).
+      this.db.close();
+      throw e;
+    }
   }
 
   /** Publish a new active intent. Throws on invalid input. */

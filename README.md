@@ -1,5 +1,11 @@
 # ceasefire — parallel agents, zero merge fights
 
+**Honest limits first.** Advisory by default: it warns, it does not lock. Agent identity is a
+self-asserted label. `git merge-tree` cannot see same-file *disjoint* edits (the intent ledger
+covers that, if agents publish intents). No semantic (imports, duplicate symbol) detection yet.
+Needs Node >= 22 and git. Tests: Linux/macOS full suite; on Windows 11 tests that use POSIX shell
+fixtures are skipped (see Dev).
+
 `ceasefire` keeps parallel AI agents from stepping on each other's files. Two
 mechanisms:
 
@@ -45,8 +51,28 @@ ceasefire done
 | `ceasefire done [--id <id>]` | Complete your active intent |
 | `ceasefire conflicts [--json]` | Collision matrix: textual (branches) + intent (agents) |
 | `ceasefire suggest [files...] [--json]` | Unclaimed files to work on instead |
+| `ceasefire list [--json]` | Who holds which files right now |
+| `ceasefire hook` | Claude Code PreToolUse adapter: reads the tool payload on stdin (see below) |
 
 Exit codes: `0` clear · `1` error · `2` advisory · `3` hard block.
+
+## Claude Code: check every edit automatically
+
+Add to `.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "npx --no-install ceasefire hook" }] }
+    ]
+  }
+}
+```
+
+Advisory: the agent is told who holds the file and the edit proceeds. With `CEASEFIRE_STRICT=1`
+the hook exits 2 and Claude Code blocks the edit. Unreadable payloads never break the agent.
 
 ## Environment
 
@@ -100,6 +126,7 @@ Ceasefire coordinates **trusted-but-uncoordinated** agents. Know the boundaries:
 ## Dev
 
 ```sh
-npm test    # tsc + node:test, 139 tests
+npm test    # tsc + node:test (cross-platform runner scripts/run-tests.mjs), 146 tests
+            # on Windows, 11 POSIX-shell-fixture tests are skipped, not failed
 npx tsc     # build -> dist/
 ```

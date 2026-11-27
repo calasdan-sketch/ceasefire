@@ -477,6 +477,7 @@ export function cmdInit(ctx: Ctx): CommandResult {
     notes.push('created .gitignore ignoring .ceasefire/ (intent DB is local state, never committed)');
   }
 
+  notes.push('Claude Code: add a PreToolUse hook running `ceasefire hook` (matcher Edit|Write|MultiEdit) so every edit is checked automatically; see README');
   notes.push('agents: add `ceasefire check <files>` before editing shared files (1 line in AGENTS.md)');
   const body = notes.map((n) => `  - ${n}`).join('\n');
   return {

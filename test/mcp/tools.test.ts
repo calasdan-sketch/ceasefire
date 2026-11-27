@@ -32,7 +32,7 @@ test('tool definitions carry names, descriptions, and JSON schemas', () => {
   assert.ok('files' in schema.properties);
 });
 
-test('invokeCeasefireJson parses --json output and reports the exit code', async () => {
+test('invokeCeasefireJson parses --json output and reports the exit code', { skip: process.platform === 'win32' ? 'POSIX-only fixture' : false }, async () => {
   const bin = fakeBin('{"verdict":"advisory","collisions":[]}');
   const res = await invokeCeasefireJson(bin, ['check', '--json', '--', 'a.ts'], { timeoutMs: 5000 });
   assert.equal(res.ok, true);
@@ -41,7 +41,7 @@ test('invokeCeasefireJson parses --json output and reports the exit code', async
   assert.equal(res.timedOut, false);
 });
 
-test('CLI arguments are forwarded verbatim (check --json -- <files>)', async () => {
+test('CLI arguments are forwarded verbatim (check --json -- <files>)', { skip: process.platform === 'win32' ? 'POSIX-only fixture' : false }, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ceasefire-args-'));
   const record = join(dir, 'args.txt');
   const bin = fakeBin('{}', 0, record);
@@ -60,7 +60,7 @@ test('a .js binary (like dist/cli.js, no shebang) is launched through node', asy
   assert.deepEqual(res.json, { verdict: 'clear' });
 });
 
-test('non-JSON stdout surfaces as an error with the raw output attached', async () => {
+test('non-JSON stdout surfaces as an error with the raw output attached', { skip: process.platform === 'win32' ? 'POSIX-only fixture' : false }, async () => {
   const bin = fakeBin('not json at all', 1);
   const res = await invokeCeasefireJson(bin, ['conflicts', '--json'], { timeoutMs: 5000 });
   assert.equal(res.ok, false);
@@ -74,7 +74,7 @@ test('missing binary reports a clear error instead of throwing', async () => {
   assert.match(res.error ?? '', /spawn|ENOENT/i);
 });
 
-test('timeout kills the process and reports timedOut', async () => {
+test('timeout kills the process and reports timedOut', { skip: process.platform === 'win32' ? 'POSIX-only fixture' : false }, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ceasefire-slow-'));
   const bin = join(dir, 'ceasefire');
   writeFileSync(bin, '#!/bin/sh\nsleep 30\n');
@@ -102,7 +102,7 @@ test('resolveCeasefireBin: CEASEFIRE_BIN wins, then sibling CLI, then PATH fallb
   }
 });
 
-test('runCheckTool returns MCP content with the parsed verdict', async () => {
+test('runCheckTool returns MCP content with the parsed verdict', { skip: process.platform === 'win32' ? 'POSIX-only fixture' : false }, async () => {
   const bin = fakeBin('{"verdict":"clear","collisions":[]}');
   const out = await runCheckTool(bin, { files: ['src/a.ts'] }, { timeoutMs: 5000 });
   assert.equal(out.isError, undefined);
@@ -116,7 +116,7 @@ test('runCheckTool requires at least one file', async () => {
   assert.match((out.content[0] as { text: string }).text, /at least one file/i);
 });
 
-test('runConflictsTool forwards cwd and surfaces failures as MCP errors', async () => {
+test('runConflictsTool forwards cwd and surfaces failures as MCP errors', { skip: process.platform === 'win32' ? 'POSIX-only fixture' : false }, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ceasefire-repo-'));
   const bin = fakeBin('boom', 2);
   const out = await runConflictsTool(bin, { cwd: dir }, { timeoutMs: 5000 });
@@ -124,7 +124,7 @@ test('runConflictsTool forwards cwd and surfaces failures as MCP errors', async 
   assert.match((out.content[0] as { text: string }).text, /boom/);
 });
 
-test('runConflictsTool success path returns formatted JSON text', async () => {
+test('runConflictsTool success path returns formatted JSON text', { skip: process.platform === 'win32' ? 'POSIX-only fixture' : false }, async () => {
   const bin = fakeBin('{"verdict":"advisory","collisions":[{"a":1}]}');
   const out = await runConflictsTool(bin, {}, { timeoutMs: 5000 });
   // advisory (exit 2) is a successful check with findings, not a tool failure

@@ -83,7 +83,7 @@ export function buildServer(
   const runOpts: CeasefireRunOptions = {};
   if (opts.timeoutMs !== undefined) runOpts.timeoutMs = opts.timeoutMs;
   const server = new sdk.Server(
-    { name: 'ceasefire', version: opts.version ?? '0.1.0' },
+    { name: 'ceasefire', version: opts.version ?? '0.2.0' },
     { capabilities: { tools: {} } },
   );
 

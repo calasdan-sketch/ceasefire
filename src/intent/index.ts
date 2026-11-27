@@ -37,13 +37,15 @@ export function resolveDbPath(cwd: string = process.cwd()): string {
  * start fresh. Genuine errors (unwritable directory, …) still throw.
  */
 export function openIntentStore(dbPath: string): IntentStore {
+  let opened: IntentStore | undefined;
   try {
-    const store = new IntentStore(dbPath);
+    const store = (opened = new IntentStore(dbPath));
     // Touch the table: construction alone only validates the header.
     // A quick read+write proves the file is actually usable.
     store.expire();
     return store;
   } catch (e) {
+    try { opened?.close(); } catch { /* already closed */ } // Windows cannot rename an open file
     let quarantined = false;
     try {
       renameSync(dbPath, `${dbPath}.corrupt-${Date.now()}`);

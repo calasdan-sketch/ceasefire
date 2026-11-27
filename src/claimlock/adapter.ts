@@ -89,6 +89,8 @@ export function readActiveClaims(
 
 /** Claimlock's own overlap rule: equal paths, or one is a directory prefix of the other. */
 function overlaps(a: string, b: string): boolean {
+  a = a.replace(/\\/g, '/');
+  b = b.replace(/\\/g, '/');
   if (a === b) return true;
   return a.startsWith(b + '/') || b.startsWith(a + '/');
 }
