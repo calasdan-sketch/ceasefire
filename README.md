@@ -1,45 +1,62 @@
-# ceasefire — parallel agents, zero merge fights
+<!-- Image URLs are absolute on purpose: GitHub resolves relative paths, npm does not. -->
+![ceasefire: Parallel AI agents, zero merge fights.](https://raw.githubusercontent.com/calasdan-sketch/ceasefire/main/docs/brand/ceasefire-banner.png)
 
-**Honest limits first.** Advisory by default: it warns, it does not lock. Agent identity is a
+**Warns your AI agents before they edit the same files, and forecasts merge conflicts between branches before anyone pushes.**
+
+```sh
+npx ceasefire init
+```
+
+Run it in a git repo. It adds an advisory pre-push hook and a GitHub workflow stub. Needs Node 22 or newer and git.
+
+Real output from a throwaway repo with two agents (`agent-a` publishes an intent, `agent-b` checks the same file; transcript in [docs/brand/demo-transcript.txt](https://github.com/calasdan-sketch/ceasefire/blob/main/docs/brand/demo-transcript.txt)):
+
+```
+$ ceasefire start "refactor login" --paths src/auth/   # as agent-a
+ceasefire: intent 960f69be published by "agent-a" on main (expires in 3h 59m). Release with `ceasefire done`.
+
+$ ceasefire check src/auth/login.ts   # as agent-b
+CEASEFIRE VERDICT: ADVISORY — another agent is actively working on these files.
+Holder: agent "agent-a" (branch main, intent 960f69be — "refactor login", expires in 3h 59m)
+Files in contention:
+  - src/auth/login.ts
+
+Recommended next actions:
+  1. Pick different files: run `ceasefire suggest` for unclaimed alternatives you can work on now.
+  ...
+[exit 2]
+```
+
+- **Intent ledger.** Agents publish soft, expiring, advisory intents ("I'm about to work on these paths"). `ceasefire check` warns before you edit files another agent holds. Intents never block; they only inform.
+- **Merge-tree forecast.** `ceasefire conflicts` runs `git merge-tree` pairwise across local branches and reports textual collisions before anyone pushes.
+- **Nothing to run or host.** No daemon, no lock server. Advisory by default, strict is opt-in.
+
+[![npm](https://img.shields.io/npm/v/ceasefire)](https://www.npmjs.com/package/ceasefire)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Node](https://img.shields.io/badge/node-%3E%3D22-green)
+
+---
+
+## Quickstart
+
+```sh
+npx ceasefire init                                            # once per repo
+ceasefire start "refactor login" --paths src/auth/          # tell other agents what you hold
+ceasefire check <files...>                                    # before editing shared files
+ceasefire done                                                # when you finish
+```
+
+One line for your `AGENTS.md`: `ceasefire check <files...>   # before editing shared files`.
+
+SQLite comes from `node:sqlite` (built in since Node 22) and tests use `node:test`. The one runtime dependency is the MCP SDK, loaded only for `ceasefire --mcp`. Git 2.38 or newer gives full rename and binary conflict detection; older gits fall back to a legacy parser without rename detection.
+
+## Limits up front
+
+Advisory by default: it warns, it does not lock. Agent identity is a
 self-asserted label. `git merge-tree` cannot see same-file *disjoint* edits (the intent ledger
 covers that, if agents publish intents). No semantic (imports, duplicate symbol) detection yet.
 Needs Node >= 22 and git. Tests: Linux/macOS full suite; on Windows 11 tests that use POSIX shell
-fixtures are skipped (see Dev).
-
-`ceasefire` keeps parallel AI agents from stepping on each other's files. Two
-mechanisms:
-
-1. **Intent ledger** — agents publish soft, expiring, *advisory* intents
-   ("I'm about to work on these paths"). `ceasefire check` warns before you
-   edit files another agent holds. Intents never block; only information.
-2. **Merge-tree forecast** — `ceasefire conflicts` runs `git merge-tree`
-   pairwise across local branches and reports textual collisions before
-   anyone pushes.
-
-No daemon. No lock server. Advisory by default, strict opt-in.
-
-## Install
-
-```sh
-npx ceasefire init        # pre-push hook (advisory) + GitHub workflow stub
-```
-
-Zero runtime dependencies — SQLite via `node:sqlite` (built-in since
-Node 22), tests via `node:test`. Requires Node >= 22 and git
-(git >= 2.38 for full rename/binary conflict detection; older gits fall
-back to a legacy parser without rename detection).
-
-## Agent workflow (1 line for AGENTS.md)
-
-```sh
-ceasefire check <files...>   # before editing shared files
-```
-
-```sh
-ceasefire start "refactor login" --paths src/auth/login.ts src/auth/
-# ... work ...
-ceasefire done
-```
+fixtures are skipped (see Dev). Details in the [Trust model](#trust-model).
 
 ## Commands
 
@@ -52,6 +69,7 @@ ceasefire done
 | `ceasefire conflicts [--json]` | Collision matrix: textual (branches) + intent (agents) |
 | `ceasefire suggest [files...] [--json]` | Unclaimed files to work on instead |
 | `ceasefire list [--json]` | Who holds which files right now |
+| `ceasefire --mcp` | Start an MCP stdio server (`ceasefire_check`, `ceasefire_conflicts`) |
 | `ceasefire hook` | Claude Code PreToolUse adapter: reads the tool payload on stdin (see below) |
 
 Exit codes: `0` clear · `1` error · `2` advisory · `3` hard block.

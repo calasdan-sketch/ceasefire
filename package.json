@@ -1,5 +1,5 @@
 {
-  "author": "Calas Automations <calasdan-sketch@users.noreply.github.com>",
+  "author": "Calas Automations Inc. <calasdan-sketch@users.noreply.github.com>",
   "bin": {
     "ceasefire": "./dist/cli.js"
   },
@@ -33,5 +33,14 @@
   "homepage": "https://github.com/calasdan-sketch/ceasefire#readme",
   "bugs": {
     "url": "https://github.com/calasdan-sketch/ceasefire/issues"
-  }
+  },
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "merge-conflicts",
+    "git",
+    "coordination",
+    "mcp",
+    "multi-agent"
+  ]
 }

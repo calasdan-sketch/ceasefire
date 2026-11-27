@@ -6,5 +6,6 @@
 - New: `ceasefire list` (and `--json`) shows who holds which files and when each claim expires.
 - Fixed: on Windows a corrupt `intents.db` could not be set aside, because the file stayed open. It is now closed first.
 - Fixed: file-claim overlap checks now understand backslash paths.
+- Branded README with banner and a real two-agent transcript; `--help` now shows a first-run example; README no longer says "zero runtime dependencies" (the MCP SDK is one, loaded only for `--mcp`).
 - Tests now run on Windows as well as Linux and macOS (`npm test`). 11 tests that need a POSIX shell are skipped on Windows.
 - README states the limits first and shows the hook setup. Package author is now Calas Automations.

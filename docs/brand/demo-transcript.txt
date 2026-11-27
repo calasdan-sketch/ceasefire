@@ -1,0 +1,27 @@
+$ ceasefire start "refactor login" --paths src/auth/   # as agent-a
+ceasefire: intent 960f69be published by "agent-a" on main (expires in 3h 59m). Release with `ceasefire done`.
+[exit 0]
+
+$ ceasefire check src/auth/login.ts   # as agent-b
+CEASEFIRE VERDICT: ADVISORY — another agent is actively working on these files.
+You are about to edit files that another agent has an active intent on. Editing them now risks a merge conflict you will have to resolve by hand.
+
+Holder: agent "agent-a" (branch main, intent 960f69be — "refactor login", expires in 3h 59m)
+Files in contention:
+  - src/auth/login.ts
+
+Recommended next actions:
+  1. Pick different files: run `ceasefire suggest` for unclaimed alternatives you can work on now.
+  2. Coordinate with the holder ("agent-a") before touching these files.
+  3. Wait for the holder to release the intent (`ceasefire done`), or for it to expire.
+  4. Override only if you accept the merge-conflict risk: re-run with CEASEFIRE_ALLOW_CONFLICT=1.
+[exit 2]
+
+$ ceasefire list
+ceasefire: 1 active intent(s):
+  960f69be  agent-a on main — "refactor login" (expires in 3h 59m)
+      paths: src/auth/
+
+$ ceasefire done   # as agent-a
+ceasefire: intent 960f69be ("refactor login") completed.
+[exit 0]

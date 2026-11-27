@@ -101,6 +101,11 @@ Usage:
   ceasefire hook                          Claude Code PreToolUse hook (reads the tool payload on stdin)
   ceasefire --mcp                         start MCP stdio server (ceasefire_check, ceasefire_conflicts)
 
+First run, in a git repo:
+  ceasefire start "refactor login" --paths src/auth/   # tell other agents what you hold
+  ceasefire check src/auth/login.ts                    # before editing a shared file
+  ceasefire done                                       # when you finish
+
 Exit codes: 0 clear · 1 error · 2 advisory · 3 hard block (CEASEFIRE_STRICT=1)
 Env: CEASEFIRE_JSON=1 · CEASEFIRE_STRICT=1 · CEASEFIRE_ALLOW_CONFLICT=1 · CEASEFIRE_AGENT=<name>
      CEASEFIRE_DIR=<store dir> · CEASEFIRE_SYNC=0 (disable git-refs broadcast)
