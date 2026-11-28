@@ -1,5 +1,5 @@
 {
-  "author": "Calas Automations Inc. <calasdan-sketch@users.noreply.github.com>",
+  "author": "Calas Automations Inc. <office@calasautomations.com>",
   "bin": {
     "ceasefire": "./dist/cli.js"
   },
